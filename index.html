@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Skill Tree</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Skill Tree">
+<meta name="theme-color" content="#e5e5e5">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:-apple-system, system-ui, sans-serif; background:#e0e0e0; color:#171717; }
+  .wrap { max-width:430px; margin:0 auto; padding:16px 16px 64px; padding-top:calc(16px + env(safe-area-inset-top)); }
+  h1 { font-weight:900; text-transform:uppercase; letter-spacing:-0.03em; }
+  button { font:inherit; border:none; cursor:pointer; background:none; text-align:left; }
+  .label { font-size:10px; font-weight:900; letter-spacing:0.15em; text-transform:uppercase; color:#737373; }
+  .header { display:flex; justify-content:space-between; align-items:flex-end; padding:12px 0 16px; }
+  .streak-num { font-size:36px; font-weight:900; color:#ea580c; line-height:1; text-align:right; }
+  .today { background:#171717; color:#f5f5f5; border-radius:10px; padding:16px; }
+  .today .label { color:#fb923c; }
+  .today h2 { font-size:24px; font-weight:900; text-transform:uppercase; margin-top:2px; }
+  .today p { font-size:14px; color:#a3a3a3; margin-top:4px; }
+  .today-skill { display:block; width:100%; background:#262626; color:#f5f5f5; border-radius:6px; padding:12px; margin-top:8px; }
+  .today-skill b { display:block; }
+  .today-skill span { font-size:14px; color:#a3a3a3; }
+  .done-btn { display:block; width:100%; border-radius:6px; padding:12px; margin-top:8px; font-weight:900; text-transform:uppercase; letter-spacing:0.05em; font-size:14px; text-align:center; background:#f5f5f5; color:#171717; }
+  .done-btn.on { background:#f97316; }
+  .chain { display:flex; gap:4px; margin-top:6px; }
+  .chain div { height:24px; flex:1; border-radius:3px; }
+  .c-did { background:#f97316; } .c-rest { background:#d4d4d4; } .c-miss { background:#a3a3a3; }
+  .c-today { background:#f5f5f5; border:2px solid #f97316; }
+  .legend { display:flex; gap:12px; font-size:10px; color:#737373; margin-top:6px; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .week { background:#f5f5f5; border:1px solid #d4d4d4; border-radius:10px; overflow:hidden; margin-top:8px; }
+  .week-row { display:flex; gap:12px; padding:10px 12px; border-bottom:1px solid #e5e5e5; align-items:baseline; }
+  .week-row:last-child { border-bottom:none; }
+  .week-row.now { background:#ffedd5; }
+  .week-day { width:36px; font-size:12px; font-weight:900; color:#737373; }
+  .week-row.now .week-day { color:#ea580c; }
+  .week-row b { font-size:14px; }
+  .week-row small { font-size:12px; color:#737373; margin-left:6px; }
+  .card { display:block; width:100%; background:#f5f5f5; border:1px solid #d4d4d4; border-radius:10px; padding:14px; margin-top:10px; }
+  .card-top { display:flex; justify-content:space-between; align-items:center; }
+  .card h2 { font-size:17px; font-weight:900; text-transform:uppercase; letter-spacing:-0.02em; }
+  .card-count { font-size:14px; font-weight:700; color:#737373; }
+  .bar { display:flex; gap:4px; margin-top:8px; }
+  .bar div { height:6px; flex:1; border-radius:99px; background:#d4d4d4; }
+  .bar .on { background:#f97316; }
+  .card p { font-size:14px; color:#525252; margin-top:8px; }
+  .footnote { font-size:12px; color:#737373; margin-top:28px; line-height:1.45; }
+  section { margin-top:20px; }
+  /* detail view */
+  .back { padding:16px 0 8px; font-size:13px; font-weight:700; letter-spacing:0.06em; color:#525252; }
+  .video { border-radius:8px; overflow:hidden; background:#000; aspect-ratio:16/9; margin-top:14px; }
+  .video iframe { width:100%; height:100%; border:0; display:block; }
+  .vlabel { font-size:12px; color:#737373; margin-top:6px; }
+  .steps { margin-top:22px; }
+  .step { position:relative; padding-left:32px; padding-bottom:22px; }
+  .rail { position:absolute; left:9px; top:24px; bottom:0; width:2px; background:#a3a3a3; }
+  .rail.done { background:#171717; }
+  .tick { position:absolute; left:0; top:3px; width:20px; height:20px; border-radius:50%; border:2px solid #a3a3a3; background:transparent; color:#fff; font-size:11px; line-height:16px; text-align:center; padding:0; }
+  .tick.done { background:#171717; border-color:#171717; }
+  .tick.cur { background:#f97316; border-color:#f97316; }
+  .step.faded > .content { opacity:0.5; }
+  .step h3 { font-size:15px; font-weight:700; display:inline; }
+  .here { font-size:9px; font-weight:900; letter-spacing:0.15em; text-transform:uppercase; color:#ea580c; margin-left:8px; }
+  .step .how { font-size:14px; color:#404040; margin-top:4px; line-height:1.4; }
+  .step .meta { font-size:14px; margin-top:5px; }
+  @media (prefers-reduced-motion:no-preference){ .card:active,.today-skill:active{transform:scale(0.99);} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const SKILLS=[
+ {id:"planche",name:"Planche",video:"BeGUXwZmATQ",videoLabel:"All planche progressions 0 → full",steps:[
+  {n:"Planche lean",h:"Push-up position, lean shoulders past your hands, arms locked, fingers gripping the floor. Protract your scapula hard (push the floor away).",c:"Round upper back, squeeze glutes",t:"3 × 20s deep lean"},
+  {n:"Frog stand",h:"Squat down, knees resting on bent elbows, tip forward until feet leave the floor. Teaches balance point over hands.",c:"Look slightly ahead, not down",t:"3 × 30s"},
+  {n:"Tuck planche",h:"Same balance point but arms locked and knees pulled to chest, hips at shoulder height. Bands or low parallettes help wrists.",c:"Lock elbows, depress shoulders",t:"3 × 10s clean"},
+  {n:"Advanced tuck",h:"Open the hip angle so your back is flat and knees sit under your hips instead of your chest.",c:"Flat back = the whole point",t:"3 × 8s"},
+  {n:"One-leg adv. tuck",h:"From advanced tuck, extend one leg straight back. Half-step that bridges the huge gap to straddle.",c:"Extend slow, don't drop hips",t:"3 × 6s per side"},
+  {n:"Straddle planche",h:"Both legs extended and spread wide. Wider straddle = shorter lever = easier. Bands are legit here.",c:"Lean MORE than feels necessary",t:"3 × 5s"},
+  {n:"Full planche",h:"Legs together, body parallel to floor, arms locked. The end boss.",c:"Patience — this is a years skill",t:"1 × 5s"}]},
+ {id:"frontlever",name:"Front lever",video:"5g8-sj-8snc",videoLabel:"Heria — front lever step by step",steps:[
+  {n:"Scapula pulls + hang",h:"Dead hang, then pull shoulder blades down without bending arms. This is the exact muscle action of the lever.",c:"Arms straight the entire time",t:"3 × 10 reps"},
+  {n:"Tuck front lever",h:"Hang, pull knees to chest, lean back until your back is parallel to the floor. Arms locked.",c:"Pull the bar toward your hips",t:"3 × 15s"},
+  {n:"Advanced tuck",h:"Open hips so back is flat, knees under hips. Film yourself from the side — everyone thinks they're flatter than they are.",c:"Flat back, ribs down",t:"3 × 10s"},
+  {n:"One-leg front lever",h:"One leg extended fully, other tucked. Swap legs each set.",c:"Hips level, don't twist",t:"3 × 8s per side"},
+  {n:"Straddle front lever",h:"Both legs out wide. Point toes and squeeze everything.",c:"Squeeze glutes to keep hips up",t:"3 × 6s"},
+  {n:"Full front lever",h:"Body in one straight line, parallel to floor, hanging under the bar with straight arms.",c:"Whole body tension, head neutral",t:"1 × 5s"}]},
+ {id:"handstand",name:"Handstand",video:"KNC5lkoE2Fs",videoLabel:"Heria — handstand hold in 5 steps",steps:[
+  {n:"Pike hold",h:"Hands and feet on floor, hips high, weight shifted over shoulders. Builds the overhead position and wrist tolerance.",c:"Push the floor away",t:"3 × 45s"},
+  {n:"Wall walk",h:"From push-up position with feet at wall, walk feet up and hands toward wall until nearly vertical. Walk back down controlled.",c:"Small hand steps",t:"5 reps smooth"},
+  {n:"Chest-to-wall hold",h:"Wall walk up until stomach faces wall, only toes touching. This is a straight handstand — back-to-wall teaches banana.",c:"Ribs in, toes pointed",t:"3 × 60s"},
+  {n:"Heel pulls",h:"Chest-to-wall, shift weight into fingertips and pull one heel off the wall, then both. Balance as long as possible.",c:"Fingertips are your brakes",t:"10 × 5s+ balance"},
+  {n:"Kick-up practice",h:"Freestanding kick-ups, aiming to hit the balance point instead of crashing through it. Learn the cartwheel bail first.",c:"Kick soft, arrive don't crash",t:"Stick 5/10 attempts"},
+  {n:"Freestanding hold",h:"Kick up, hold, stay stacked: wrists-shoulders-hips-toes in one line.",c:"Breathe. Seriously.",t:"30s hold"}]},
+ {id:"muscleup",name:"Muscle up",video:"_iYvlSMgUGE",videoLabel:"Heria — muscle up the best way",steps:[
+  {n:"Base strength",h:"Prerequisites: strict pull-ups and straight bar dips. Without these the muscle up doesn't exist yet.",c:"False grip from day one helps later",t:"10 pull-ups + 10 bar dips"},
+  {n:"High pull-ups",h:"Explosive pull-ups aiming the bar at your chest, then sternum, then waist. This is 80% of the muscle up.",c:"Elbows drive back, not out",t:"3 × 5 to lower chest"},
+  {n:"Negative muscle ups",h:"Jump above the bar into support, lower through the transition as slowly as physically possible.",c:"Fight every centimeter down",t:"3 × 5 slow negatives"},
+  {n:"Band-assisted MU",h:"Loop a band over the bar, foot in band, perform full muscle ups. Reduce band thickness over time.",c:"Lean chest over bar at the top",t:"3 × 3 with light band"},
+  {n:"First muscle up",h:"A little kip/swing is fine for the first one. Pull to waist, throw chest over, press out.",c:"Pull the bar to your hips",t:"1 clean rep"},
+  {n:"Strict muscle up",h:"Dead hang, zero swing, smooth transition. Then chase reps.",c:"Slow is smooth, smooth is strict",t:"3 strict reps"}]},
+ {id:"humanflag",name:"Human flag",video:"TF9XhvYh_m8",videoLabel:"Heria — human flag the easiest way",steps:[
+  {n:"High side plank raises",h:"Side plank on your hand, raise and lower hips. Builds the obliques and lats that hold the flag.",c:"Body in one line at the top",t:"3 × 10 per side"},
+  {n:"Grip + press setup",h:"Bottom hand underhand pushing, top hand overhand pulling, arms wide on the pole. Press hard into position without lifting yet.",c:"Push bottom, pull top — hard",t:"Comfortable 10s presses"},
+  {n:"Tucked flag",h:"Jump into flag position with knees tucked to chest. Hold.",c:"Bottom arm locked, stacked shoulders",t:"3 × 8s"},
+  {n:"Straddle flag raises",h:"Kick up into a wide straddle flag for a moment, come down, repeat. Reps before holds.",c:"Higher each session is progress",t:"3 × 5 raises"},
+  {n:"Straddle flag hold",h:"Kick up and hold the straddle horizontal.",c:"Squeeze the pole like you hate it",t:"3 × 5s"},
+  {n:"Full flag",h:"Legs together, body horizontal, perpendicular to the pole.",c:"Photo-day skill. Get the A6700 out.",t:"5s hold"}]}
+];
+const SCHEDULE=[
+ {day:"Sun",label:"Rest",skills:[],rest:true,note:"Full rest. Tendons grow today, not during the session."},
+ {day:"Mon",label:"Push",skills:["planche","handstand"],note:"~25 min. Planche fresh, handstand after."},
+ {day:"Tue",label:"Pull",skills:["frontlever","muscleup"],note:"~25 min. Lever holds first, muscle up work after."},
+ {day:"Wed",label:"Light balance",skills:["handstand"],note:"10 min handstand only. Easy day — just don't skip it."},
+ {day:"Thu",label:"Push + core",skills:["planche","humanflag"],note:"~25 min. Planche fresh, flag work after."},
+ {day:"Fri",label:"Pull",skills:["frontlever","muscleup"],note:"~25 min. Same as Tuesday."},
+ {day:"Sat",label:"Flag + weak point",skills:["humanflag"],note:"Flag first, then 10 min on whatever felt worst this week."}
+];
+const TOTAL=SKILLS.reduce((a,s)=>a+s.steps.length,0);
+const dk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const load=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+let done=load("cali-progress",{});
+let sessions=load("cali-sessions",[]);
+let open=null;
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+function render(){
+ const app=document.getElementById("app");
+ if(open){app.innerHTML=detailHTML(SKILLS.find(s=>s.id===open));window.scrollTo(0,0);return;}
+ const today=new Date(),tk=dk(today),plan=SCHEDULE[today.getDay()],didToday=sessions.includes(tk);
+ let streak=0;
+ for(let i=0;i<365;i++){const d=new Date(today);d.setDate(d.getDate()-i);const p=SCHEDULE[d.getDay()],did=sessions.includes(dk(d));
+  if(did){streak++;continue;} if(p.rest)continue; if(i===0)continue; break;}
+ let chain="";
+ for(let i=13;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);const p=SCHEDULE[d.getDay()],did=sessions.includes(dk(d));
+  const cls=did?"c-did":p.rest?"c-rest":i===0?"c-today":"c-miss";chain+=`<div class="${cls}"></div>`;}
+ const totalDone=Object.values(done).reduce((a,b)=>a+b,0);
+ const todaySkills=plan.rest?`<p style="margin-top:12px;color:#737373;font-size:14px;">Nothing to do. Streak is safe on rest days.</p>`
+  :plan.skills.map(id=>{const s=SKILLS.find(x=>x.id===id),cur=done[id]||0,st=s.steps[Math.min(cur,s.steps.length-1)];
+   return `<button class="today-skill" onclick="openSkill('${id}')"><b>${s.name}</b><span>${esc(st.n)} — ${esc(st.t)}</span></button>`;}).join("")
+  +`<button class="done-btn ${didToday?"on":""}" onclick="toggleToday()">${didToday?"✓ Session done":"Mark session done"}</button>`;
+ const week=[1,2,3,4,5,6,0].map(d=>{const p=SCHEDULE[d],now=d===today.getDay();
+  return `<div class="week-row ${now?"now":""}"><div class="week-day">${p.day.toUpperCase()}</div><div><b>${p.label}</b>${p.rest?"":`<small>${p.skills.map(id=>SKILLS.find(s=>s.id===id).name).join(" + ")}</small>`}</div></div>`;}).join("");
+ const cards=SKILLS.map(s=>{const cur=done[s.id]||0,fin=cur>=s.steps.length,nx=s.steps[Math.min(cur,s.steps.length-1)];
+  const bar=s.steps.map((_,i)=>`<div class="${i<cur?"on":""}"></div>`).join("");
+  return `<button class="card" onclick="openSkill('${s.id}')"><div class="card-top"><h2>${s.name}</h2><span class="card-count">${cur}/${s.steps.length}</span></div><div class="bar">${bar}</div><p>${fin?"Skill unlocked 🏁":`Next: <b style="color:#171717">${esc(nx.n)}</b> — ${esc(nx.t)}`}</p></button>`;}).join("");
+ app.innerHTML=`
+  <div class="header"><div><h1 style="font-size:34px;line-height:1;">Skill Tree</h1><p style="font-size:14px;color:#525252;margin-top:4px;">${totalDone}/${TOTAL} progressions unlocked</p></div>
+   <div><div class="streak-num">${streak}</div><div class="label" style="text-align:right;">day streak</div></div></div>
+  <div class="today"><div class="label">Today — ${plan.day}</div><h2>${plan.label}</h2><p>${plan.note}</p>${todaySkills}</div>
+  <section><div class="label">Last 14 days — don't break the chain</div><div class="chain">${chain}</div>
+   <div class="legend"><span><span class="dot c-did"></span>trained</span><span><span class="dot c-rest"></span>rest</span><span><span class="dot c-miss"></span>missed</span></div></section>
+  <section><div class="label">The week</div><div class="week">${week}</div></section>
+  <section><div class="label">All skills</div>${cards}</section>
+  <p class="footnote">Motivation rule this app runs on: the only job is to not get two grey squares in a row. Bad session &gt; no session — on low days, do one set of everything and mark it done.</p>`;
+}
+function detailHTML(s){
+ const cur=done[s.id]||0;
+ const steps=s.steps.map((st,i)=>{const isDone=i<cur,isCur=i===cur;
+  return `<div class="step ${isDone?"faded":""}">
+   ${i<s.steps.length-1?`<div class="rail ${isDone?"done":""}"></div>`:""}
+   <button class="tick ${isDone?"done":isCur?"cur":""}" onclick="toggleStep('${s.id}',${i})" aria-label="toggle">${isDone?"✓":""}</button>
+   <div class="content"><h3>${esc(st.n)}</h3>${isCur?`<span class="here">← you are here</span>`:""}
+    <div class="how">${esc(st.h)}</div>
+    <div class="meta"><b>Cue:</b> ${esc(st.c)}</div>
+    <div class="meta"><b>Unlock next:</b> ${esc(st.t)}</div></div></div>`;}).join("");
+ return `<button class="back" onclick="goHome()">← BACK</button>
+  <h1 style="font-size:32px;">${s.name}</h1>
+  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${s.video}" title="${s.videoLabel}" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  <div class="vlabel">${s.videoLabel}</div>
+  <div class="steps">${steps}</div>`;
+}
+window.openSkill=id=>{open=id;render();};
+window.goHome=()=>{open=null;render();};
+window.toggleStep=(id,i)=>{const cur=done[id]||0;done={...done,[id]:i<cur?i:i+1};save("cali-progress",done);render();};
+window.toggleToday=()=>{const tk=dk(new Date());sessions=sessions.includes(tk)?sessions.filter(d=>d!==tk):[...sessions,tk];save("cali-sessions",sessions);render();};
+render();
+</script>
+</body>
+</html>
